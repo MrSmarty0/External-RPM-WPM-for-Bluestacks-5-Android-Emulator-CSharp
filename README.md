@@ -57,19 +57,24 @@ It locates guest RAM (`PVM`) inside `HD-Player.exe`, walks Android guest kernel 
 
 ```text
 External-RPM-WPM-for-Bluestacks-5-Android-Emulator-CSharp/
+├── .gitignore
 ├── LICENSE
 ├── README.md
-├── BluestacksRpmWpm.sln
-├── BluestacksRpmWpm.csproj     # .NET Framework 4.8 x64 WinForms + UAC manifest
-├── app.manifest                # requireAdministrator manifest
-├── Program.cs                  # Application entry point
-├── MainForm.cs                 # Control UI
-├── OverlayForm.cs              # Transparent overlay renderer
-├── MemoryEngine.cs             # Win32 P/Invoke RPM/WPM & page-table walker
-├── KernelStructs.cs            # Linux/Android guest struct offsets
-├── Bluestacks.cs               # Task, CR3, module resolution & RPM/WPM API
-├── EspData.cs                  # Entity & matrix reader loop
-└── Offsets.cs                  # Target guest offsets
+├── BluestacksRpmWpm.sln                 # Visual Studio 2022+ Solution (Debug|x64, Release|x64)
+└── src/
+    └── BluestacksRpmWpm/
+        ├── BluestacksRpmWpm.csproj     # .NET Framework 4.8 x64 WinForms + UAC manifest
+        ├── app.manifest                # requireAdministrator manifest
+        ├── Program.cs                  # Application entry point
+        ├── Core/
+        │   ├── Bluestacks.cs           # Task, CR3, module resolution & RPM/WPM API
+        │   ├── KernelStructs.cs        # Linux/Android guest struct offsets
+        │   ├── MemoryEngine.cs         # Win32 P/Invoke RPM/WPM & page-table walker
+        │   ├── EspData.cs              # Entity & matrix reader loop
+        │   └── Offsets.cs              # Target guest offsets
+        └── UI/
+            ├── MainForm.cs             # Control UI
+            └── OverlayForm.cs          # Transparent overlay renderer
 ```
 
 ---
@@ -89,11 +94,11 @@ External-RPM-WPM-for-Bluestacks-5-Android-Emulator-CSharp/
 git clone https://github.com/MrSmarty0/External-RPM-WPM-for-Bluestacks-5-Android-Emulator-CSharp.git
 cd External-RPM-WPM-for-Bluestacks-5-Android-Emulator-CSharp
 
-# Build Release x64
-dotnet build BluestacksRpmWpm.csproj -c Release
+# Build Release x64 via Solution (.sln) or dotnet CLI
+dotnet build BluestacksRpmWpm.sln -c Release -p:Platform=x64
 
 # Run (Administrator)
-.\bin\Release\net48\BluestacksRpmWpm.exe
+.\src\BluestacksRpmWpm\bin\x64\Release\net48\BluestacksRpmWpm.exe
 ```
 
 Prebuilt binaries are also available on the [Releases](https://github.com/MrSmarty0/External-RPM-WPM-for-Bluestacks-5-Android-Emulator-CSharp/releases/latest) page.
