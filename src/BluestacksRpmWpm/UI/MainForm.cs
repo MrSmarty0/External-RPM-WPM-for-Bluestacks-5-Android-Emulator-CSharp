@@ -143,7 +143,7 @@ public sealed class MainForm : Form
         {
             if (BluestacksMemory.IsReady)
             {
-                _statusLbl.Text = $"Connected | CR3 0x{BluestacksMemory.Cr3:X} | il2cpp 0x{EspData.Il2CppBase:X}\nInMatch: {EspData.InMatch} | Entities: {EspData.Entities.Count}";
+                _statusLbl.Text = $"Connected | CR3 0x{BluestacksMemory.Cr3:X} | il2cpp 0x{EspData.Il2CppBase:X}\nInMatch: {EspData.InMatch} | Dead: {EspData.LocalIsDead} | Entities: {EspData.Entities.Count}";
             }
         };
         _uiTimer.Start();

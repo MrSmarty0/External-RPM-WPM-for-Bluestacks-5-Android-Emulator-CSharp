@@ -275,8 +275,7 @@ public static class EspData
         if (localPlayer == 0) return;
 
         bool localDead = BluestacksMemory.ReadBool(localPlayer + Offsets.PlayerIsDead);
-        uint localObs = BluestacksMemory.ReadUInt32(localPlayer + Offsets.CurrentObserver) ?? 0;
-        LocalIsDead = localDead || localObs != 0;
+        LocalIsDead = localDead;
 
         ulong camOff = cfg.IsFfMax ? Offsets.MainCameraTransformMax : Offsets.MainCameraTransform;
         uint mainTf = BluestacksMemory.ReadUInt32(localPlayer + camOff) ?? 0;
