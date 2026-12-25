@@ -136,7 +136,10 @@ public static class EspData
             if (BluestacksMemory.IsReady && Il2CppBase != 0)
             {
                 try { Update(cfg); } catch { }
-                Thread.Sleep(InMatch ? 5 : 50);
+                if (InMatch)
+                    Thread.Sleep(0);
+                else
+                    Thread.Sleep(50);
             }
             else
             {

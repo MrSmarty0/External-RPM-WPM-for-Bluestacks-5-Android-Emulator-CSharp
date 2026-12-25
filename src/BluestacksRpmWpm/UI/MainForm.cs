@@ -130,7 +130,10 @@ public sealed class MainForm : Form
                 catch
                 {
                 }
-                Thread.Sleep(EspData.InMatch ? 4 : 30);
+                if (EspData.InMatch)
+                    Thread.Sleep(0);
+                else
+                    Thread.Sleep(30);
             }
         })
         {
