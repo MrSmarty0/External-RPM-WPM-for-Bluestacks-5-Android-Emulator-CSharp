@@ -104,8 +104,11 @@ public sealed class OverlayForm : Form
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
     private static readonly IntPtr HwndTopMost = new(-1);
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoMove = 0x0002;
     private const uint SwpNoActivate = 0x0010;
     private const uint SwpShowWindow = 0x0040;
+    private const uint SwpAsyncWindowPos = 0x4000;
 
     private readonly EspConfig _cfg;
     private IntPtr _hwnd = IntPtr.Zero;
@@ -114,7 +117,7 @@ public sealed class OverlayForm : Form
     private IntPtr _dib = IntPtr.Zero;
     private IntPtr _oldDib = IntPtr.Zero;
     private IntPtr _dibBits = IntPtr.Zero;
-    private int _bmpW, _bmpH, _lastLeft, _lastTop;
+    private int _bmpW, _bmpH;
     private readonly Font _font = new("Segoe UI", 9f, FontStyle.Bold);
     private readonly Font _smallFont = new("Segoe UI", 8f, FontStyle.Bold);
     private readonly Pen _penWhite = new(Color.White, 1.2f);
@@ -196,12 +199,14 @@ public sealed class OverlayForm : Form
 
         int w = Math.Max(1, r.Right - r.Left);
         int h = Math.Max(1, r.Bottom - r.Top);
-        if (_lastLeft != r.Left || _lastTop != r.Top || _bmpW != w || _bmpH != h)
+        if (_bmpW != w || _bmpH != h)
         {
-            _lastLeft = r.Left;
-            _lastTop = r.Top;
-            SetWindowPos(_hwnd, HwndTopMost, r.Left, r.Top, w, h, SwpNoActivate | SwpShowWindow);
+            if (InvokeRequired)
+                BeginInvoke(new Action(() => SetBounds(r.Left, r.Top, w, h)));
+            else
+                SetBounds(r.Left, r.Top, w, h);
         }
+        SetWindowPos(_hwnd, HwndTopMost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate | SwpShowWindow | SwpAsyncWindowPos);
 
         if (_dib == IntPtr.Zero || _bmpW != w || _bmpH != h)
         {
@@ -461,11 +466,10 @@ public sealed class OverlayForm : Form
 
             PointF head = EspData.WorldToScreen(vm, p.Head, w, h);
             PointF root = EspData.WorldToScreen(vm, p.Root, w, h);
-            PointF rootBone = !p.RootBone.IsZero ? EspData.WorldToScreen(vm, p.RootBone, w, h) : root;
-            if (head.X < 1 || head.Y < 1 || root.X < 1 || root.Y < 1 || rootBone.X < 1 || rootBone.Y < 1) continue;
+            if (head.X < 1 || head.Y < 1 || root.X < 1 || root.Y < 1) continue;
             if (head.X > w + 80 || head.Y > h + 80) continue;
 
-            float boxH = Math.Abs(head.Y - rootBone.Y);
+            float boxH = Math.Abs(head.Y - root.Y);
             float boxW = boxH * 0.65f;
             float newW = boxW * 0.95f;
             float newH = boxH * 1.15f;

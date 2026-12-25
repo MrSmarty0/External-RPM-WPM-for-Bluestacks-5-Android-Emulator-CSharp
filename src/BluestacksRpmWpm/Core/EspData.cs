@@ -136,10 +136,7 @@ public static class EspData
             if (BluestacksMemory.IsReady && Il2CppBase != 0)
             {
                 try { Update(cfg); } catch { }
-                if (InMatch)
-                    Thread.Sleep(0);
-                else
-                    Thread.Sleep(50);
+                Thread.Sleep(InMatch ? 1 : 50);
             }
             else
             {
@@ -390,7 +387,6 @@ public static class EspData
 
             ReadBoneInto(ent, Bones.Head, ref player.Head);
             ReadBoneInto(ent, Bones.Root, ref player.Root);
-            ReadBoneInto(ent, Bones.RootBone, ref player.RootBone);
 
             if (!player.Head.IsZero && !mainCam.IsZero)
                 player.Distance = mainCam.DistanceTo(player.Head);
