@@ -19,7 +19,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         Text = "BlueStacks 5 ESP Tester (C# .NET 4.8)";
-        Size = new Size(420, 490);
+        Size = new Size(420, 680);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
@@ -78,11 +78,19 @@ public sealed class MainForm : Form
         int y = 136;
         AddToggle("Master ESP", true, v => _cfg.MasterEsp = v, ref y);
         AddToggle("Snaplines (Top)", true, v => _cfg.Snaplines = v, ref y);
+        AddToggle("Glow Lines", false, v => _cfg.GlowLines = v, ref y);
+        AddToggle("Rainbow Lines", false, v => _cfg.RainbowLines = v, ref y);
         AddToggle("Corner Box", true, v => _cfg.BoxEnabled = v, ref y);
+        AddToggle("Filled Box", false, v => _cfg.FilledBox = v, ref y);
         AddToggle("Skeleton", false, v => _cfg.Skeleton = v, ref y);
         AddToggle("Health Bar", true, v => _cfg.HealthBar = v, ref y);
         AddToggle("Player Name", true, v => _cfg.ShowName = v, ref y);
         AddToggle("Distance (m)", true, v => _cfg.ShowDistance = v, ref y);
+        AddToggle("Weapon Name", true, v => _cfg.ShowWeapon = v, ref y);
+        AddToggle("Player Level", false, v => _cfg.ShowLevel = v, ref y);
+        AddToggle("Player ID", false, v => _cfg.ShowId = v, ref y);
+        AddToggle("Moco Triangle", false, v => _cfg.MocoTriangle = v, ref y);
+        AddToggle("Enemy Stats", false, v => _cfg.ShowNearEnemyCount = v, ref y);
         AddToggle("Head Dot", true, v => _cfg.HeadDot = v, ref y);
         AddToggle("Show Bots", true, v => _cfg.ShowBots = v, ref y);
 

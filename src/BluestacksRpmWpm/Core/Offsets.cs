@@ -60,9 +60,16 @@ public static class Offsets
     public const ulong PlayerData = 0x48;
     public const ulong PlayerIsDead = 0x50;
     public const ulong XPose = 0x78;
+    public const ulong CurrentObserver = 0xB4;
     public const ulong PlayerName = 0x35C;
     public const ulong IsClientBot = 0x364;
     public const ulong TeamModeID = 0x294;
+    public const ulong PlayerBaseProfileInfo = 0x1A74;
+    public const ulong ProfileAccountId = 0x8;
+    public const ulong ProfileLevel = 0x14;
+    public const ulong Weapon = 0x474;
+    public const ulong WeaponData = 0x58;
+    public const ulong WeaponID = 0x14;
 
     public const ulong AvatarManager = 0x544;
     public const ulong Avatar = 0xA8;
