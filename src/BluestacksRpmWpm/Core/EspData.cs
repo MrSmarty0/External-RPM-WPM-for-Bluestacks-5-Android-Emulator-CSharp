@@ -31,11 +31,7 @@ public struct Vec3
 public sealed class PlayerEntity
 {
     public uint Address;
-    public long ID;
-    public uint Level;
     public string Name = "";
-    public string WeaponName = "";
-    public short GunID;
     public short Health;
     public bool IsDead;
     public bool IsKnocked;
@@ -43,15 +39,12 @@ public sealed class PlayerEntity
     public Bool3 IsTeam = Bool3.Unknown;
     public bool IsKnown;
     public bool IsBot;
-    public bool IsFemale;
     public float Distance;
     public Vec3 Head;
     public Vec3 Neck;
     public Vec3 Spine;
     public Vec3 Hip;
-    public Vec3 Groin;
     public Vec3 Root;
-    public Vec3 RootBone;
     public Vec3 LeftShoulder;
     public Vec3 RightShoulder;
     public Vec3 LeftElbow;
@@ -75,46 +68,15 @@ public sealed class EspConfig
     public volatile bool MasterEsp = true;
     public volatile bool Snaplines = true;
     public volatile int LineOrigin = 1; // 1 = Top, 2 = Bottom
-    public volatile bool RainbowLines = false;
-    public volatile bool GlowLines = false;
-    public float GlowRadius = 8.0f;
-    public float GlowFeather = 2.0f;
-    public float LineThickness = 1.2f;
-
     public volatile bool BoxEnabled = true;
     public volatile int BoxStyle = 2; // 1 = Full, 2 = Corner
-    public volatile bool FilledBox = false;
-    public Color FillColor = Color.FromArgb(45, 255, 255, 255);
-
     public volatile bool Skeleton = false;
-    public float SkeletonThickness = 1.2f;
-
     public volatile bool HealthBar = true;
-    public volatile int HealthStyle = 2; // 0=Off, 1=Left, 2=Right, 3=Bottom, 4=TextOnly, 5=TopGlow
-
     public volatile bool ShowName = true;
     public volatile bool ShowDistance = true;
-    public volatile bool ShowWeapon = true;
-    public volatile bool MocoTriangle = false;
-    public volatile bool ShowLevel = false;
-    public volatile bool ShowId = false;
-    public volatile bool ShowNearEnemyCount = false;
-
     public volatile bool HeadDot = true;
-    public float HeadDotSize = 2.0f;
-
     public volatile bool ShowBots = true;
     public volatile bool IgnoreKnocked = false;
-    public volatile bool Wukong = false;
-    public volatile bool RGB = false;
-
-    public Color LinesColor = Color.White;
-    public Color BoxColor = Color.White;
-    public Color SkeletonColor = Color.White;
-    public Color NameColor = Color.White;
-    public Color DistColor = Color.White;
-    public Color HeadDotColor = Color.Red;
-
     public float MaxDistance = 500f;
     public volatile bool IsFfMax = false;
 }
@@ -123,7 +85,6 @@ public static class EspData
 {
     public static ulong Il2CppBase;
     public static volatile bool InMatch;
-    public static volatile bool LocalIsDead;
     public static readonly float[] ViewMatrix = new float[16];
     public static readonly object MatrixLock = new();
     public static readonly ConcurrentDictionary<uint, PlayerEntity> Entities = new();
@@ -136,7 +97,7 @@ public static class EspData
             if (BluestacksMemory.IsReady && Il2CppBase != 0)
             {
                 try { Update(cfg); } catch { }
-                Thread.Sleep(InMatch ? 1 : 50);
+                Thread.Sleep(InMatch ? 5 : 50);
             }
             else
             {
@@ -274,9 +235,6 @@ public static class EspData
         uint localPlayer = BluestacksMemory.ReadUInt32(curMatch + Offsets.LocalPlayer) ?? 0;
         if (localPlayer == 0) return;
 
-        bool localDead = BluestacksMemory.ReadBool(localPlayer + Offsets.PlayerIsDead);
-        LocalIsDead = localDead;
-
         ulong camOff = cfg.IsFfMax ? Offsets.MainCameraTransformMax : Offsets.MainCameraTransform;
         uint mainTf = BluestacksMemory.ReadUInt32(localPlayer + camOff) ?? 0;
         Vec3 mainCam = GetTransformPosition(mainTf) ?? new Vec3();
@@ -389,50 +347,6 @@ public static class EspData
 
             if (!player.Head.IsZero && !mainCam.IsZero)
                 player.Distance = mainCam.DistanceTo(player.Head);
-
-            if (cfg.ShowWeapon)
-            {
-                uint weapon = BluestacksMemory.ReadUInt32(ent + Offsets.Weapon) ?? 0;
-                uint weaponData = weapon != 0 ? (BluestacksMemory.ReadUInt32(weapon + Offsets.WeaponData) ?? 0) : 0;
-                if (weaponData != 0)
-                {
-                    short? wid = BluestacksMemory.ReadInt16(weaponData + Offsets.WeaponID);
-                    if (wid.HasValue)
-                    {
-                        player.GunID = wid.Value;
-                        player.WeaponName = Namegun.GetGunName(wid.Value);
-                    }
-                }
-                else
-                {
-                    player.GunID = 0;
-                    player.WeaponName = "";
-                }
-            }
-
-            if ((cfg.ShowLevel && player.Level == 0) || (cfg.ShowId && player.ID == 0))
-            {
-                uint profile = BluestacksMemory.ReadUInt32(ent + Offsets.PlayerBaseProfileInfo) ?? 0;
-                if (profile != 0)
-                {
-                    if (cfg.ShowLevel && player.Level == 0)
-                    {
-                        uint? lvl = BluestacksMemory.ReadUInt32(profile + Offsets.ProfileLevel);
-                        if (lvl.HasValue && lvl.Value > 0 && lvl.Value <= 200)
-                            player.Level = lvl.Value;
-                    }
-                    if (cfg.ShowId && player.ID == 0)
-                    {
-                        byte[] idBytes = BluestacksMemory.RawRead(profile + 0x10, 8);
-                        if (idBytes != null)
-                        {
-                            long uid = BitConverter.ToInt64(idBytes, 0);
-                            if (uid > 1000) player.ID = uid;
-                        }
-                    }
-                }
-                if (player.ID == 0) player.ID = ent;
-            }
 
             if (cfg.Skeleton)
             {
