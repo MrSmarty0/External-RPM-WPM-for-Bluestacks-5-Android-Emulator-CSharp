@@ -100,6 +100,13 @@ public sealed class OverlayForm : Form
     [DllImport("gdi32.dll")]
     private static extern bool DeleteObject(IntPtr hObject);
 
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    private static readonly IntPtr HwndTopMost = new(-1);
+    private const uint SwpNoActivate = 0x0010;
+    private const uint SwpShowWindow = 0x0040;
+
     private readonly EspConfig _cfg;
     private IntPtr _hwnd = IntPtr.Zero;
     private IntPtr _targetHwnd = IntPtr.Zero;
@@ -107,7 +114,7 @@ public sealed class OverlayForm : Form
     private IntPtr _dib = IntPtr.Zero;
     private IntPtr _oldDib = IntPtr.Zero;
     private IntPtr _dibBits = IntPtr.Zero;
-    private int _bmpW, _bmpH;
+    private int _bmpW, _bmpH, _lastLeft, _lastTop;
     private readonly Font _font = new("Segoe UI", 9f, FontStyle.Bold);
     private readonly Font _smallFont = new("Segoe UI", 8f, FontStyle.Bold);
     private readonly Pen _penWhite = new(Color.White, 1.2f);
@@ -189,12 +196,11 @@ public sealed class OverlayForm : Form
 
         int w = Math.Max(1, r.Right - r.Left);
         int h = Math.Max(1, r.Bottom - r.Top);
-        if (_bmpW != w || _bmpH != h)
+        if (_lastLeft != r.Left || _lastTop != r.Top || _bmpW != w || _bmpH != h)
         {
-            if (InvokeRequired)
-                BeginInvoke(new Action(() => SetBounds(r.Left, r.Top, w, h)));
-            else
-                SetBounds(r.Left, r.Top, w, h);
+            _lastLeft = r.Left;
+            _lastTop = r.Top;
+            SetWindowPos(_hwnd, HwndTopMost, r.Left, r.Top, w, h, SwpNoActivate | SwpShowWindow);
         }
 
         if (_dib == IntPtr.Zero || _bmpW != w || _bmpH != h)
@@ -223,10 +229,16 @@ public sealed class OverlayForm : Form
 
         if (_cfg.MasterEsp && EspData.InMatch && !EspData.LocalIsDead && _memDc != IntPtr.Zero)
         {
-            using var g = Graphics.FromHdc(_memDc);
-            g.SmoothingMode = SmoothingMode.None;
-            g.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
-            DrawEsp(g, w, h);
+            try
+            {
+                using var g = Graphics.FromHdc(_memDc);
+                g.SmoothingMode = SmoothingMode.None;
+                g.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
+                DrawEsp(g, w, h);
+            }
+            catch
+            {
+            }
         }
 
         IntPtr screenDc = GetDC(IntPtr.Zero);

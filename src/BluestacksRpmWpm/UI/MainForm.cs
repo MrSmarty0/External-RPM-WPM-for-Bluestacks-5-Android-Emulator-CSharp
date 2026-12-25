@@ -122,9 +122,15 @@ public sealed class MainForm : Form
         {
             while (_workerRunning)
             {
-                if (_overlay.IsHandleCreated)
-                    _overlay.SyncToEmulator();
-                Thread.Sleep(EspData.InMatch ? 4 : 40);
+                try
+                {
+                    if (_overlay.IsHandleCreated && !_overlay.IsDisposed)
+                        _overlay.SyncToEmulator();
+                }
+                catch
+                {
+                }
+                Thread.Sleep(EspData.InMatch ? 4 : 30);
             }
         })
         {

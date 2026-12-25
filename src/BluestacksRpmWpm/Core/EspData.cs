@@ -412,18 +412,18 @@ public static class EspData
                 }
             }
 
-            if (cfg.ShowLevel || cfg.ShowId)
+            if ((cfg.ShowLevel && player.Level == 0) || (cfg.ShowId && player.ID == 0))
             {
                 uint profile = BluestacksMemory.ReadUInt32(ent + Offsets.PlayerBaseProfileInfo) ?? 0;
                 if (profile != 0)
                 {
-                    if (cfg.ShowLevel)
+                    if (cfg.ShowLevel && player.Level == 0)
                     {
                         uint? lvl = BluestacksMemory.ReadUInt32(profile + Offsets.ProfileLevel);
                         if (lvl.HasValue && lvl.Value > 0 && lvl.Value <= 200)
                             player.Level = lvl.Value;
                     }
-                    if (cfg.ShowId)
+                    if (cfg.ShowId && player.ID == 0)
                     {
                         byte[] idBytes = BluestacksMemory.RawRead(profile + 0x10, 8);
                         if (idBytes != null)
